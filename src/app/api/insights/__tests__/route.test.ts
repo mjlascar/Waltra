@@ -121,7 +121,7 @@ describe("POST /api/insights", () => {
     const data = await res.json();
     expect(data.signals[0].symbol).toBe("QQQ");
     expect(data.degraded).toBe(false);
-    expect(data.model).toBe("claude-opus-5");
+    expect(data.model).toBe("claude-opus-5-5");
     // El resumen de cartera vuelve para poder auditar el informe despues.
     expect(data.portfolioDigest).toContain("QQQ");
 
@@ -138,14 +138,22 @@ describe("POST /api/insights", () => {
     const research = stream.mock.calls[0][0];
     expect(research.tools[0].type).toBe("web_search_20260209");
     expect(research.thinking).toEqual({ type: "adaptive" });
+    expect(research.output_config).toEqual({ effort: "high" });
+  });
+
+  it("un modelo guardado que ya no está pasa al más nuevo de su familia", async () => {
+    stream.mockReturnValue({ finalMessage: async () => textoDe("x") });
+    parse.mockResolvedValue({ parsed_output: INFORME });
+    await POST(pedido({ ...CARTERA, model: "claude-sonnet-5" }));
+    expect(stream.mock.calls[0][0].model).toBe("claude-sonnet-5-5");
   });
 
   it("a Haiku le pide la búsqueda básica y sin adaptativo", async () => {
     stream.mockReturnValue({ finalMessage: async () => textoDe("x") });
     parse.mockResolvedValue({ parsed_output: INFORME });
-    await POST(pedido({ ...CARTERA, model: "claude-haiku-4-5" }));
+    await POST(pedido({ ...CARTERA, model: "claude-haiku-5-5" }));
     const research = stream.mock.calls[0][0];
-    expect(research.model).toBe("claude-haiku-4-5");
+    expect(research.model).toBe("claude-haiku-5-5");
     expect(research.tools[0].type).toBe("web_search_20250305");
     expect(research.thinking).toBeUndefined();
   });
@@ -154,7 +162,7 @@ describe("POST /api/insights", () => {
     stream.mockReturnValue({ finalMessage: async () => textoDe("x") });
     parse.mockResolvedValue({ parsed_output: INFORME });
     await POST(pedido({ ...CARTERA, model: "modelo-carisimo-inventado" }));
-    expect(stream.mock.calls[0][0].model).toBe("claude-opus-5");
+    expect(stream.mock.calls[0][0].model).toBe("claude-opus-5-5");
   });
 
   it("si el estructurado falla, devuelve el informe igual", async () => {

@@ -45,7 +45,7 @@ export interface TwrPoint {
  * de verdad: es efectivo negativo cancelando posiciones, y dividir por el da
  * rendimientos de miles por ciento.
  */
-const VALOR_MINIMO = 0.05;
+export const VALOR_MINIMO = 0.05;
 
 export function timeWeightedReturn(points: DailyPoint[]): TwrPoint[] {
   const out: TwrPoint[] = [];

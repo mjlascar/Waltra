@@ -38,9 +38,9 @@ export const PROVIDERS: ProviderInfo[] = [
     keyPlaceholder: "sk-ant-…",
     nota: "Se paga por uso. Un abono de claude.ai no sirve: no da acceso por API.",
     models: [
-      { id: "claude-opus-5", label: "Opus 5", detail: "El más capaz. Lo mejor para análisis con búsqueda." },
-      { id: "claude-sonnet-5", label: "Sonnet 5", detail: "Bastante más barato, buen resultado para el uso diario." },
-      { id: "claude-haiku-4-5", label: "Haiku 4.5", detail: "El más barato y rápido. Análisis más superficial." },
+      { id: "claude-opus-5-5", label: "Opus 5.5", detail: "El más capaz. Lo mejor para análisis con búsqueda." },
+      { id: "claude-sonnet-5-5", label: "Sonnet 5.5", detail: "Bastante más barato, buen resultado para el uso diario." },
+      { id: "claude-haiku-5-5", label: "Haiku 5.5", detail: "El más barato y rápido. Análisis más superficial." },
     ],
   },
   {
@@ -67,10 +67,20 @@ export function resolveProvider(requested: string | undefined | null): Provider 
   return PROVIDERS.some((p) => p.id === requested) ? (requested as Provider) : DEFAULT_PROVIDER;
 }
 
-/** El modelo pedido, si esta en la lista del proveedor; si no, el de la casa. */
+/** "claude-opus-5" y "claude-opus-5-5" son la misma familia. */
+const familia = (id: string) => id.split("-").slice(0, 2).join("-");
+
+/**
+ * El modelo pedido, si esta en la lista del proveedor. Uno que ya no esta
+ * pasa al de su familia que si esta: elegir "Opus" es elegir el Opus mas
+ * nuevo que conoce la app, y una version nueva no obliga a volver a Ajustes.
+ * Si no, el de la casa.
+ */
 export function resolveModel(provider: Provider, requested: string | undefined | null): string {
   const info = providerInfo(provider);
   if (requested && info.models.some((m) => m.id === requested)) return requested;
+  const pariente = requested && info.models.find((m) => familia(m.id) === familia(requested));
+  if (pariente) return pariente.id;
   // La variable de entorno puede fijar cualquier modelo: la define quien
   // despliega, no quien usa la app.
   const delEntorno = process.env.WALTRA_MODEL;

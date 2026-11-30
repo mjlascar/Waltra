@@ -1,6 +1,6 @@
 import type { DayKey } from "@/lib/date";
 import { addMonths } from "@/lib/date";
-import type { DailyPoint } from "./returns";
+import { VALOR_MINIMO, type DailyPoint } from "./returns";
 
 /**
  * La cartera sombra: la misma plata, puesta en el indice.
@@ -102,7 +102,11 @@ export function shadowComparison(
     unidades += plata / p;
     puesto += plata;
 
-    const propio = capitalAl[i] > 0 ? (d.nav - capitalAl[i]) / capitalAl[i] : 0;
+    // Compras cargadas antes que el ingreso que las pago: lo puesto es casi
+    // cero con mucho invertido, y cualquier movimiento del precio daba
+    // +20.000%. Esos dias no se miden, como en el TWR (ver `VALOR_MINIMO`).
+    const medible = capitalAl[i] > 0 && capitalAl[i] >= VALOR_MINIMO * (d.invested ?? 0);
+    const propio = medible ? (d.nav - capitalAl[i]) / capitalAl[i] : 0;
     const sombra = puesto > 0 ? (unidades * p - puesto) / puesto : 0;
     mine.push({ day: d.day, value: propio });
     theirs.push({ day: d.day, value: sombra });

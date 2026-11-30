@@ -28,8 +28,8 @@ import {
 import { percent, relativeTime } from "@/lib/format";
 import { daysBetween, toDay, today } from "@/lib/date";
 import type { InsightReport } from "@/lib/types";
-import type { TradeView } from "@/lib/engine/portfolio";
-import { MAX_TRADES } from "@/lib/insights/digest";
+import { withoutDust, type TradeView } from "@/lib/engine/portfolio";
+import { MAX_HOLDINGS, MAX_TRADES } from "@/lib/insights/digest";
 
 /**
  * Las compras y ventas de un activo, como viajan al modelo: las mas
@@ -119,7 +119,9 @@ export default function Insights() {
   const datosCartera = useMemo(() => {
     const now = today();
     return {
-        holdings: p.positions.map((pos) => ({
+        // Ordenadas por valor: si hay mas de las que acepta el pedido, quedan
+        // afuera las mas chicas.
+        holdings: withoutDust(p).slice(0, MAX_HOLDINGS).map((pos) => ({
           symbol: pos.symbol,
           name: pos.name,
           kind: pos.kind,

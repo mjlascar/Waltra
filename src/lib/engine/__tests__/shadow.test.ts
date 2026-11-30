@@ -80,3 +80,19 @@ describe("mensual", () => {
     expect(addMonths("2026-11-15", 3)).toBe("2027-02-15");
   });
 });
+
+describe("compras cargadas antes que su ingreso", () => {
+  it("lo puesto casi en cero no da rendimientos de miles por ciento", () => {
+    // US$ 200 de compras con el efectivo en -199,99: lo puesto es un centavo.
+    // El activo sube 20% y despues entra el ingreso que las pago.
+    const daily: DailyPoint[] = Array.from({ length: 10 }, (_, i) => ({
+      day: dia(i),
+      nav: i < 5 ? (i === 0 ? 0.01 : 40.01) : 240,
+      flow: i === 5 ? 199.99 : 0,
+      invested: i === 0 ? 200 : 240,
+    }));
+    const r = shadowComparison(daily, () => 100, "aportes")!;
+    expect(Math.max(...r.mine.map((p) => Math.abs(p.value)))).toBeLessThan(1);
+    expect(r.mine[r.mine.length - 1].value).toBeCloseTo(40 / 200, 6);
+  });
+});

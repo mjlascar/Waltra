@@ -31,6 +31,9 @@ const tradeHistory = {
   olderTrades: z.number().int().min(0).optional(),
 };
 
+/** Cuantas posiciones viajan como mucho. */
+export const MAX_HOLDINGS = 60;
+
 export const HoldingSchema = z.object({
   symbol: z.string(),
   name: z.string().optional(),
@@ -68,7 +71,7 @@ export const ClosedSchema = z.object({
 });
 
 export const InsightRequestSchema = z.object({
-  holdings: z.array(HoldingSchema).max(60),
+  holdings: z.array(HoldingSchema).max(MAX_HOLDINGS),
   closed: z.array(ClosedSchema).max(30).optional(),
   totals: z.object({
     valueUsd: z.number(),

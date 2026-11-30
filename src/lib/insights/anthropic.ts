@@ -33,7 +33,11 @@ export function anthropicEngine(apiKey: string, onDevice: boolean): Engine {
             model,
             max_tokens: 16000,
             system,
-            ...(shape.adaptiveThinking ? { thinking: { type: "adaptive" as const } } : {}),
+            // Opus 5.5 piensa en "medium" si no se le dice: un informe con
+            // busqueda merece mas.
+            ...(shape.adaptiveThinking
+              ? { thinking: { type: "adaptive" as const }, output_config: { effort: "high" as const } }
+              : {}),
             tools: [{ type: shape.webSearchType, name: "web_search", max_uses: 8 }],
             messages: [{ role: "user", content: user }],
           })

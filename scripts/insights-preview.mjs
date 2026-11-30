@@ -16,7 +16,7 @@ mkdirSync("screenshots", { recursive: true });
 const REPORT = {
   id: "muestra-1",
   createdAt: new Date().toISOString(),
-  model: "claude-opus-5",
+  model: "claude-opus-5-5",
   marketBrief:
     "La semana estuvo marcada por el dato de inflación de Estados Unidos, que salió por debajo de lo esperado y empujó al Nasdaq a máximos. En cripto, los flujos hacia ETFs spot de Bitcoin volvieron a ser positivos después de tres semanas de salidas. En el plano local, el MEP se movió poco y el riesgo país cerró estable.",
   signals: [

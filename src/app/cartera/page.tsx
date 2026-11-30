@@ -16,7 +16,7 @@ import type { Asset } from "@/lib/types";
 import { money, percent, quantity as fmtQty, KIND_LABEL } from "@/lib/format";
 import { getDb } from "@/lib/db";
 import { useLiveQuery } from "dexie-react-hooks";
-import type { PositionView } from "@/lib/engine/portfolio";
+import { dustLimit, withoutDust, type PositionView } from "@/lib/engine/portfolio";
 
 export default function Cartera() {
   const { portfolio: full, portfolioFor, assets, ready, saveAsset, refresh } = useStore();
@@ -113,15 +113,16 @@ export default function Cartera() {
   }, [porCuenta, tiposElegidos, assets]);
   const filtrando = cuentasElegidas.length > 0 || tiposElegidos.length > 0;
 
+  const activos = useMemo(() => withoutDust(p), [p]);
   const siguiente =
-    cuantosActivos >= p.positions.length ? 5 : cuantosActivos === 5 && p.positions.length > 15 ? 15 : p.positions.length;
+    cuantosActivos >= activos.length ? 5 : cuantosActivos === 5 && activos.length > 15 ? 15 : activos.length;
 
   const alternar = (lista: string[], valor: string) =>
     lista.includes(valor) ? lista.filter((v) => v !== valor) : [...lista, valor];
 
   const pnlRows = useMemo(
     () =>
-      [...p.positions]
+      [...activos]
         .sort((a, b) => b.unrealizedUsd - a.unrealizedUsd)
         .map((pos) => ({
           key: pos.assetId,
@@ -131,7 +132,7 @@ export default function Cartera() {
           value: pos.unrealizedUsd,
           pct: pos.unrealizedPct,
         })),
-    [p.positions],
+    [activos],
   );
 
   if (!ready) return <div className="py-20 text-center"><span className="label">Abriendo…</span></div>;
@@ -223,7 +224,7 @@ export default function Cartera() {
       )}
 
       <section className="card divide-hairline stagger mb-5">
-        {p.positions.slice(0, cuantosActivos).map((pos) => (
+        {activos.slice(0, cuantosActivos).map((pos) => (
           <button
             key={pos.assetId}
             onClick={() => setSelected(pos)}
@@ -255,17 +256,24 @@ export default function Cartera() {
             <IconChevron size={13} className="shrink-0" />
           </button>
         ))}
-        {p.positions.length === 0 && (
+        {activos.length === 0 && (
           <p className="label p-6 text-center">
             {filtrando ? "Nada con estos filtros." : "Todavía no compraste nada."}
           </p>
         )}
       </section>
-      {p.positions.length > 5 && (
-        <div className="-mt-3 mb-5">
-          <button className="chip" onClick={() => setCuantosActivos(siguiente)}>
-            {siguiente === 5 ? "Mostrar menos" : siguiente === 15 ? "Mostrar 10 más" : "Mostrar todos"}
-          </button>
+      {(activos.length > 5 || p.positions.length > activos.length) && (
+        <div className="-mt-3 mb-5 flex items-center gap-3">
+          {activos.length > 5 && (
+            <button className="chip" onClick={() => setCuantosActivos(siguiente)}>
+              {siguiente === 5 ? "Mostrar menos" : siguiente === 15 ? "Mostrar 10 más" : "Mostrar todos"}
+            </button>
+          )}
+          {p.positions.length > activos.length && (
+            <span className="label">
+              Y {p.positions.length - activos.length} de menos de {money(dustLimit(p), display)}
+            </span>
+          )}
         </div>
       )}
 

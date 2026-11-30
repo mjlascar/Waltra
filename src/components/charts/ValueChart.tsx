@@ -199,7 +199,7 @@ export function ValueChart({
               superficie: dibujadas antes, la linea de datos las cruza y no se
               lee ninguna de las dos. */}
           {model.ticks.map((t) => {
-            const text = axisMoney(t, model.step, model.largest, currency);
+            const text = axisMoney(t, model.step, model.largest);
             const w = text.length * 5.4 + 6;
             return (
               <g key={`label-${t}`}>

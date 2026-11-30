@@ -84,14 +84,13 @@ describe("el eje del gráfico principal", () => {
     expect(new Set(labels).size).toBe(labels.length);
   });
 
-  it("todas las marcas en la misma unidad", () => {
-    // El espacio despues del simbolo es uno que no parte la linea.
-    const label = (v: number, step: number, largest: number) =>
-      axisMoney(v, step, largest).replace(/\u00a0/g, " ");
-    expect(label(9_800, 200, 10_200)).toBe("US$ 9,8k");
-    expect(label(10_000, 200, 10_200)).toBe("US$ 10,0k");
-    expect(label(10_050, 50, 10_100)).toBe("US$ 10,05k");
-    expect(label(2_000, 1_000, 3_000)).toBe("US$ 2.000");
-    expect(label(150_000, 50_000, 200_000)).toBe("US$ 150k");
+  it("todas las marcas en la misma unidad, cortas", () => {
+    expect(axisMoney(9_800, 200, 10_200)).toBe("9,8k");
+    expect(axisMoney(10_000, 200, 10_200)).toBe("10,0k");
+    expect(axisMoney(10_050, 50, 10_100)).toBe("10,05k");
+    expect(axisMoney(5_200, 200, 5_200)).toBe("5,2k");
+    expect(axisMoney(2_000, 1_000, 3_000)).toBe("2k");
+    expect(axisMoney(150_000, 50_000, 200_000)).toBe("150k");
+    expect(axisMoney(800, 100, 900)).toBe("800");
   });
 });

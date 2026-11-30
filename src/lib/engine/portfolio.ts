@@ -288,6 +288,20 @@ function valueAt(
   return { nav: invested + cash, invested, cash };
 }
 
+/**
+ * Lo que queda de vender casi todo, o de las monedas que Binance deja en la
+ * cuenta: menos de medio dolar no se lista ni viaja a los insights. Sigue
+ * sumando en el valor, que tiene que cerrar al centavo.
+ */
+export function dustLimit(p: Pick<Portfolio, "base" | "fxLatest">): number {
+  return p.base === "ARS" ? 0.5 * p.fxLatest : 0.5;
+}
+
+export function withoutDust(p: Pick<Portfolio, "base" | "fxLatest" | "positions">): PositionView[] {
+  const limite = dustLimit(p);
+  return p.positions.filter((pos) => Math.abs(pos.valueUsd) >= limite);
+}
+
 export function computePortfolio(input: PortfolioInput): Portfolio {
   const asOf = input.asOf ?? today();
   const base = input.base ?? "USD";
